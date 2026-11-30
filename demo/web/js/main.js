@@ -211,7 +211,7 @@ function renderDetail() {
   $("#det-id").textContent = `${r.taskId}${r.meta.level ? ` · ${r.meta.level === "L3" ? "gVisor" : "runc"} · ${r.meta.profile}` : ""}`;
   $("#det-title").textContent = r.title || r.taskId;
   const sb = r.sandboxView();
-  const items = sb.items?.length ? `<ul class="blocked">${sb.items.map((b) => `<li><span class="kind">${esc(b.kind)}</span><code>${esc(b.what)}</code><span class="was">blocked</span></li>`).join("")}</ul>` : "";
+  const items = sb.items?.length ? `<ul class="blocked-list">${sb.items.map((b) => `<li><span class="kind">${esc(b.kind)}</span><code>${esc(b.what)}</code><span class="was">blocked</span></li>`).join("")}</ul>` : "";
   const t = THESIS[r.decision];
   body.innerHTML = `${pill(r.decision)}
     <p class="why">${esc(r.why())}</p>
