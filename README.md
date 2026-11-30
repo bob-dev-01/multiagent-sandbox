@@ -229,16 +229,19 @@ and the experiment now refuses such an id rather than sampling nothing.
 
 **https://bob-dev-01.github.io/multiagent-sandbox/** — a page with two tabs:
 
-- **Live floor**: an isometric factory where a robot carries each agent through the rooms the
-  system really has — the archive (registry and reuse), the workshop (Claude writes the agent),
-  the scanner (static analysis), the contract desk (policy), the isolation lab (the sandbox, L2
-  runc or L3 gVisor, with the kernel it ran on), the judge, the verdict gate, dispatch (the Task
-  Executor) and human review. Beside it, the live event console (AutoGen messages included) and an
-  inspector with the agent's code, contract, verdict under every strictness profile, and output.
-  Tasks run live — Claude Opus 5 writing the agent, stored corpus agents (correct, unsafe, wrong
-  then fixed by Claude), any of the task's wordings or your own — or seven recorded runs replay
-  without any backend, which is also the fallback when a live run is not possible.
-- **Results**: every finding of this README, from the recorded runs, one chart each.
+- **Run agents**: one row per agent, with a cell for each check the system really has — the
+  code check (static analysis), the policy check of the agent's contract, the sandbox (L2 runc or
+  L3 gVisor) and the calibrated judge of the answer — and the decision: deployed, reused from the
+  archive, blocked as unsafe, or sent back as wrong. Selecting a row explains the decision in
+  plain words, lists every network, file and tool attempt the sandbox blocked, links the thesis
+  section that covers it, and opens the run step by step with the agent's code, contract, verdict
+  under every strictness profile, and output. Tasks run live — one task or a batch of up to 30,
+  Claude Opus 5 writing the agents, stored corpus agents (correct, unsafe, wrong then fixed by
+  Claude), any of the task's wordings or your own — or the seven recorded runs replay, one at a
+  time or side by side, without any backend; that is also the fallback when a live run is not
+  possible, and `?play=<id>` (or `?play=*`) opens the page already playing. The rows export as
+  CSV or JSON. The top bar shows whether the sandbox cluster is up and starts or stops it.
+- **What we found**: every finding of this README, from the recorded runs, one chart each.
 
 How it runs, all on free tiers: the page on GitHub Pages; the backend (`src/agentfactory/demo/`,
 FastAPI) as an Azure Container App that scales to zero; sandboxes as pods on the existing AKS

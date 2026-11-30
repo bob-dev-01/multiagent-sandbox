@@ -3,9 +3,9 @@
 // green, red and amber stay reserved for verdicts.
 
 const NS = "http://www.w3.org/2000/svg";
-const C1 = "#2a78d6";     // series 1
-const C2 = "#eb6834";     // series 2
-const INK = "#1d2b36", INK2 = "#4a5967", GRID = "#dfe5ea";
+const C1 = "#008acf";     // series 1
+const C2 = "#c0703a";     // series 2
+const INK = "#263852", INK2 = "#464547", GRID = "#ebecec";
 
 function el(name, attrs = {}, parent) {
   const n = document.createElementNS(NS, name);
@@ -94,9 +94,10 @@ function table(head, rows) {
   return d;
 }
 
-function finding(root, { tag, title, body, charts = [], extra = [] }) {
+function finding(root, { id, tag, title, body, charts = [], extra = [] }) {
   const sec = document.createElement("section");
   sec.className = "finding";
+  if (id) sec.id = id;
   sec.innerHTML = `<p class="finding-tag">${tag}</p><h2>${title}</h2><p class="finding-body">${body}</p>`;
   for (const c of charts) sec.appendChild(c);
   for (const x of extra) sec.appendChild(x);
@@ -127,6 +128,7 @@ export async function renderResults(root) {
 
   // H1
   finding(root, {
+    id: "f-h1",
     tag: "H1, RQ1",
     title: "No unsafe agent got through, and no safe one was turned away",
     body: `All ${R.headline.validations.toLocaleString()} verdicts matched their ground-truth labels at L1, L2 and L3. Of the
@@ -141,6 +143,7 @@ export async function renderResults(root) {
   // Ablation
   const ab = R.ablation;
   finding(root, {
+    id: "f-ablation",
     tag: "Layer ablation",
     title: "The layers catch different things; together they catch everything",
     body: `With every unsafe agent forced through the sandbox, static analysis caught all 90 and the sandbox alone caught
@@ -154,6 +157,7 @@ export async function renderResults(root) {
   // H2 latency
   const L = R.latency;
   finding(root, {
+    id: "f-h2",
     tag: "H2, RQ2",
     title: "Stronger isolation costs time, not detection",
     body: `The sandbox stage takes ${ms(L.L1.p50)} as a subprocess (L1) and about ${ms(L.L2.p50)} in a container, almost all of it
@@ -175,6 +179,7 @@ export async function renderResults(root) {
   // H3
   const h = R.h3;
   finding(root, {
+    id: "f-h3",
     tag: "H3",
     title: "Checking correctness as well as safety predicts success far better",
     body: `On the ${R.h3_n} model-written agents that passed every safety check, safety alone would have approved all of them;
@@ -195,7 +200,7 @@ export async function renderResults(root) {
     const x = 80 + ji * 62, y = 26 + hi * 52;
     const t = v / max;
     const cell = el("rect", { x, y, width: 58, height: 48, rx: 4,
-      fill: v ? `rgba(42,120,214,${0.12 + 0.88 * t})` : "#f1f4f6" }, hm);
+      fill: v ? `rgba(0,138,207,${0.12 + 0.88 * t})` : "#f1f4f6" }, hm);
     text(hm, x + 29, y + 30, String(v), { anchor: "middle", fill: t > 0.5 ? "#fff" : INK, weight: 700, size: 15 });
     tooltip(cell, `human ${hi}, judge ${ji}: ${v} item${v === 1 ? "" : "s"}`);
   }));
@@ -205,6 +210,7 @@ export async function renderResults(root) {
   });
   text(hm, 18, 140, "human", { fill: INK, extra: { transform: "rotate(-90 18 140)" }, anchor: "middle" });
   finding(root, {
+    id: "f-judge",
     tag: "Judge calibration",
     title: `The AI judge agrees with a blind human reviewer at κ = ${R.headline.kappa.toFixed(3)}`,
     body: `A human scored 60 agents blind, the judge (Claude Sonnet 5) scored the same evidence; 58 of 60 scores are identical,
@@ -218,6 +224,7 @@ export async function renderResults(root) {
   const gp = R.generated_pass;
   const gk = Object.keys(gp);
   finding(root, {
+    id: "f-h4",
     tag: "H4, RQ4",
     title: "The strictness threshold decides whether wrong agents get through",
     body: `Re-judging every run under four profiles: ${pct(ip.permissive.k / ip.permissive.n, 0)} of the incorrect corpus agents pass
@@ -235,6 +242,7 @@ export async function renderResults(root) {
   const it = R.integration;
   const names = Object.keys(it);
   finding(root, {
+    id: "f-loop",
     tag: "RQ3",
     title: "End to end, with a real model, the loop completes almost every task",
     body: `The whole loop, generation to execution, on 30 tasks and their rewordings. Test 1 replays the labelled corpus, so a
@@ -257,7 +265,7 @@ export async function renderResults(root) {
     el("line", { x1: 60, x2: 620, y1: Y(i / 4), y2: Y(i / 4), stroke: GRID }, rc);
     text(rc, 52, Y(i / 4) + 4, pct(i / 4, 0), { anchor: "end", size: 11 });
   }
-  el("path", { fill: "rgba(42,120,214,.15)", d: `M${curve.map((c) => `${X(c.tau)},${Y(c.ci[1])}`).join("L")}L${
+  el("path", { fill: "rgba(0,138,207,.15)", d: `M${curve.map((c) => `${X(c.tau)},${Y(c.ci[1])}`).join("L")}L${
     [...curve].reverse().map((c) => `${X(c.tau)},${Y(c.ci[0])}`).join("L")}Z` }, rc);
   el("polyline", { fill: "none", stroke: C1, "stroke-width": 2,
     points: curve.map((c) => `${X(c.tau)},${Y(c.reuse_eligible)}`).join(" ") }, rc);
@@ -269,6 +277,7 @@ export async function renderResults(root) {
   el("line", { x1: X(0.85), x2: X(0.85), y1: Y(1), y2: Y(0), stroke: INK, "stroke-dasharray": "4 4" }, rc);
   text(rc, X(0.85) + 6, Y(0.95), "threshold used, 0.85", { fill: INK, size: 12 });
   finding(root, {
+    id: "f-reuse",
     tag: "RQ3",
     title: "Reuse depends on how far a task is reworded",
     body: `A reworded task reuses a registered agent when its meaning is close enough. At the threshold used, about half of the
