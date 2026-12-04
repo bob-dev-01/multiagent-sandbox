@@ -468,7 +468,7 @@ async function refreshInfra() {
     if (power === "Running") state.starting = false;
     const up = power === "Running" && !busy;
     dot.className = `dot ${up ? "on" : busy || state.starting ? "busy" : ""}`;
-    label.textContent = busy || state.starting ? `Sandbox ${power === "Running" ? "stopping" : "starting"}, about 10 min`
+    label.textContent = busy || state.starting ? `Sandbox ${s.aks.provisioning === "Stopping" ? "stopping" : "starting"}, about 10 min`
       : up ? "Sandbox ready" : "Sandbox asleep";
     $("#cluster-start").hidden = up || busy || state.starting;
     $("#cluster-stop").hidden = !up;
